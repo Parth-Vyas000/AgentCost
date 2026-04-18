@@ -1,0 +1,107 @@
+﻿project:
+  name: AgentCost
+  version: 0.1.0
+  runs_per_config: 8
+  global_timeout_seconds: 120
+  rate_delay_seconds: 2.0
+
+models:
+  gemini_flash:
+    provider: google
+    model_name: gemini-2.0-flash
+    tier: budget
+    enabled: true
+    pricing:
+      input_per_1m: 0.0
+      output_per_1m: 0.0
+  groq_llama:
+    provider: groq
+    model_name: llama-3.1-70b-versatile
+    tier: budget
+    enabled: true
+    pricing:
+      input_per_1m: 0.0
+      output_per_1m: 0.0
+  groq_llama_small:
+    provider: groq
+    model_name: llama-3.1-8b-instant
+    tier: budget
+    enabled: false
+    pricing:
+      input_per_1m: 0.0
+      output_per_1m: 0.0
+  gpt4o:
+    provider: openai
+    model_name: gpt-4o
+    tier: frontier
+    enabled: false
+    pricing:
+      input_per_1m: 2.50
+      output_per_1m: 10.00
+  claude_sonnet:
+    provider: anthropic
+    model_name: claude-sonnet-4-20250514
+    tier: frontier
+    enabled: false
+    pricing:
+      input_per_1m: 3.00
+      output_per_1m: 15.00
+  mistral_large:
+    provider: mistral
+    model_name: mistral-large-latest
+    tier: budget
+    enabled: false
+    pricing:
+      input_per_1m: 2.00
+      output_per_1m: 6.00
+
+architectures:
+  react:
+    max_iterations: 10
+    stop_token: "Final Answer:"
+  crewai:
+    max_iterations_per_agent: 5
+    agents:
+      - role: Planner
+        tools: []
+      - role: Researcher
+        tools: [search, rag]
+      - role: Executor
+        tools: [calculator, code_exec]
+  dspy:
+    optimizer: BootstrapFewShot
+    train_tasks_path: tasks/tasks_train.json
+    max_bootstrapped_demos: 4
+    max_labeled_demos: 8
+
+tools:
+  search:
+    primary: duckduckgo
+    fallback: tavily
+    max_results: 5
+    timeout_seconds: 10
+  calculator:
+    max_expression_length: 500
+  code_exec:
+    timeout_seconds: 30
+    max_output_bytes: 10000
+  rag:
+    docs_path: tasks/docs
+    top_k: 3
+  file_io:
+    read_root: tasks/docs
+    write_root: outputs/tool_io
+
+harness:
+  checkpoint_enabled: true
+  db_path: outputs/metrics.db
+  csv_export_path: outputs/results.csv
+  log_level: INFO
+  retry:
+    max_attempts: 3
+    base_delay_seconds: 2
+    max_delay_seconds: 30
+    retryable_errors:
+      - rate_limit
+      - timeout
+      - server_error

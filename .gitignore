@@ -1,0 +1,37 @@
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Project outputs (regenerable)
+agent_cost/outputs/metrics.db
+agent_cost/outputs/results.csv
+agent_cost/outputs/figures/*.png
+agent_cost/outputs/tool_io/*
+outputs/tool_io/*
+
+# Keep empty directory placeholders
+!**/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
